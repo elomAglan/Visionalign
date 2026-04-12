@@ -1,0 +1,14 @@
+@keyframes pop-in {
+  0% { transform: scale(0.5); opacity: 0; }
+  70% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.animate-pop-in {
+  animation: pop-in 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* Optionnel : petite échelle sur la ligne au survol pour montrer que c'est cliquable */
+.group:hover {
+  transform: translateY(-2px);
+}

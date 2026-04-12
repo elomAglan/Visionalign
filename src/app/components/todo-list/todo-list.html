@@ -1,0 +1,13 @@
+<div class="list-container">
+  @for (item of items(); track item.id) {
+    <app-todo-item 
+      [todo]="item" 
+      (toggle)="toggleTodo.emit(item.id)"
+      (remove)="removeTodo.emit(item.id)">
+    </app-todo-item>
+  } @empty {
+    <div class="empty-state">
+      <p>Aucune tâche pour le moment. ! 🙄</p>
+    </div>
+  }
+</div>

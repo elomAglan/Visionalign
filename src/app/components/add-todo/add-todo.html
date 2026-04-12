@@ -1,0 +1,48 @@
+<div class="space-y-6">
+  <div class="relative group">
+    <input 
+      type="text" 
+      [(ngModel)]="text"
+      (keyup.enter)="emitAdd()"
+      placeholder="Quelle est la prochaine étape ?"
+      class="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl px-6 py-4 outline-none focus:border-blue-500 focus:bg-white transition-all text-lg font-medium placeholder:text-slate-300"
+    >
+    <button 
+      (click)="emitAdd()"
+      [disabled]="!text().trim()"
+      class="absolute right-3 top-1/2 -translate-y-1/2 bg-slate-900 text-white w-10 h-10 rounded-xl flex items-center justify-center hover:bg-blue-600 disabled:opacity-20 transition-all active:scale-90"
+    >
+      <span class="text-xl font-bold">+</span>
+    </button>
+  </div>
+
+  <div class="px-2">
+    <div class="flex justify-between items-center mb-4">
+      <div class="flex flex-col">
+        <label class="text-[10px] font-black uppercase tracking-widest text-slate-400">Intensité du focus</label>
+        <p class="text-[9px] text-slate-300 font-bold uppercase italic">Impact sur ta journée</p>
+      </div>
+      
+      <span class="px-4 py-1 rounded-full text-xs font-black transition-colors duration-300 shadow-sm" 
+        [class.bg-blue-100.text-blue-600]="focus() <= 30"
+        [class.bg-orange-100.text-orange-600]="focus() > 30 && focus() <= 70"
+        [class.bg-red-100.text-red-600]="focus() > 70">
+        {{ focus() }}%
+      </span>
+    </div>
+    
+    <input 
+      type="range" 
+      min="5" 
+      max="100" 
+      step="5"
+      [(ngModel)]="focus"
+      class="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-slate-900 hover:accent-blue-600 transition-all"
+    >
+    
+    <div class="flex justify-between mt-2 px-1">
+      <span class="text-[8px] text-slate-300 font-bold tracking-tighter">☕ LÉGER (Mail, Admin)</span>
+      <span class="text-[8px] text-slate-300 font-bold tracking-tighter">🧠 PROFOND (Code, Créa)</span>
+    </div>
+  </div>
+</div>

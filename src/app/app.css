@@ -1,0 +1,23 @@
+.app-container {
+  max-width: 500px;
+  margin: 50px auto;
+  padding: 20px;
+  font-family: 'Segoe UI', sans-serif;
+  background-color: #ffffff;
+  border-radius: 15px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+h1 {
+  text-align: center;
+  color: #1e293b;
+}
+
+.stats {
+  margin-top: 20px;
+  font-size: 0.9em;
+  color: #64748b;
+  text-align: right;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 10px;
+}

@@ -1,0 +1,15 @@
+.list-container {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px;
+  background-color: #f8fafc;
+  border-radius: 12px;
+  color: #64748b;
+  border: 2px dashed #e2e8f0;
+}

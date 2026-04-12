@@ -1,0 +1,71 @@
+<div class="min-h-screen bg-[#f8fafc] text-slate-900 pb-20">
+  
+  <main class="max-w-5xl mx-auto px-4 md:px-6 pt-12">
+    
+    <header class="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div>
+        <h1 class="text-4xl md:text-6xl font-black tracking-tighter text-slate-900">Rapport de <span class="text-blue-600">Performance</span></h1>
+        <p class="text-slate-400 font-bold uppercase tracking-widest text-[10px] mt-2">Analyse de tes objectifs actuels</p>
+      </div>
+      
+      <div class="flex gap-4">
+        <div class="bg-white px-6 py-3 rounded-2xl border border-slate-100 shadow-sm">
+            <span class="block text-[8px] font-black text-slate-400 uppercase tracking-widest">Score Global</span>
+            <span class="text-2xl font-black text-blue-600">{{ stats().percent }}%</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+      
+      <div class="bg-white p-8 rounded-[2.5rem] shadow-xl border border-slate-100 relative overflow-hidden">
+        <div class="relative z-10">
+          <span class="text-[10px] font-black text-blue-500 uppercase tracking-widest">Progression</span>
+          <div class="text-5xl font-black mt-2">{{ stats().done }}/{{ stats().total }}</div>
+          <p class="text-slate-400 text-xs mt-1 font-bold">Objectifs validés</p>
+        </div>
+        <div class="absolute -right-4 -bottom-4 text-8xl opacity-5 grayscale">🎯</div>
+      </div>
+
+      <div class="bg-slate-900 p-8 rounded-[2.5rem] shadow-xl text-white relative overflow-hidden">
+        <div class="relative z-10">
+          <span class="text-[10px] font-black text-blue-400 uppercase tracking-widest">Énergie Totale</span>
+          <div class="text-5xl font-black mt-2" [class.text-red-400]="stats().totalFocus > 150">
+            {{ stats().totalFocus }}%
+          </div>
+          <p class="text-slate-500 text-xs mt-1 font-bold">Charge cognitive engagée</p>
+        </div>
+      </div>
+
+      <div class="bg-white p-8 rounded-[2.5rem] shadow-xl border border-slate-100">
+        <span class="text-[10px] font-black text-indigo-500 uppercase tracking-widest">État d'Esprit</span>
+        <div class="text-4xl font-black mt-2 flex items-center gap-3">
+          {{ stats().percent >= 80 ? '🦁 LION' : stats().percent >= 50 ? '🔋 ACTIF' : '🌱 EN COURS' }}
+        </div>
+        <div class="mt-4 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full bg-indigo-500" [style.width.%]="stats().percent"></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-blue-50/50 p-8 rounded-[2.5rem] border border-blue-100">
+        <h3 class="text-blue-600 text-[10px] font-black uppercase tracking-widest mb-4">Ta Vision 5 Ans</h3>
+        <p class="text-lg font-bold text-slate-700 italic">"{{ visionLT() || 'Non définie' }}"</p>
+      </div>
+      
+      <div class="bg-white p-8 rounded-[2.5rem] border border-slate-200">
+        <h3 class="text-slate-400 text-[10px] font-black uppercase tracking-widest mb-4">Focus du Mois</h3>
+        <p class="text-lg font-bold text-slate-700">"{{ visionCT() || 'Non définie' }}"</p>
+      </div>
+    </section>
+
+    <footer class="mt-12 text-center">
+        <p class="text-slate-400 text-[10px] font-black uppercase tracking-widest mb-6">Prêt pour un nouvel objectif ?</p>
+        <button routerLink="/" class="bg-slate-900 text-white px-10 py-4 rounded-full font-bold shadow-2xl hover:bg-blue-600 transition-all active:scale-95">
+          Retour au mode Action
+        </button>
+    </footer>
+
+  </main>
+</div>
