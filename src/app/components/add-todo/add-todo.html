@@ -9,7 +9,7 @@
     >
     <button 
       (click)="emitAdd()"
-      [disabled]="!canAddTask"
+      [disabled]="!canAddTask()"
       class="absolute right-3 top-1/2 -translate-y-1/2 bg-slate-900 text-white w-10 h-10 rounded-xl flex items-center justify-center hover:bg-blue-600 disabled:opacity-20 transition-all active:scale-90"
     >
       <span class="text-xl font-bold">+</span>
@@ -24,7 +24,7 @@
           @if (totalFocus() >= 100) {
             ⚠️ Limite atteinte
           } @else {
-            {{ focusDisponible }}% disponible
+            {{ focusDisponible() }}% disponible
           }
         </p>
       </div>
@@ -40,10 +40,9 @@
     <input 
       type="range" 
       min="5" 
-      max="100" 
+      [max]="maxFocus()"
       step="5"
       [(ngModel)]="focus"
-      [max]="Math.max(5, focusDisponible + focus())"
       class="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-slate-900 hover:accent-blue-600 transition-all"
     >
     
