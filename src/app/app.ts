@@ -1,89 +1,122 @@
-import { Component, signal, computed, effect, inject, PLATFORM_ID } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
-import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router'; // Import Router indispensable
+import { Component, computed, inject, signal } from '@angular/core';
+import { Router, RouterOutlet } from '@angular/router';
+import { CommonModule } from '@angular/common';
 import { AddTodoComponent } from './components/add-todo/add-todo';
 import { TodoListComponent } from './components/todo-list/todo-list';
+import { WeeklyBilanComponent } from './components/weekly-bilan/weekly-bilan';
+import { TaskService, VisionService } from './core';
 
+/**
+ * Composant racine de l'application Visionalign
+ * Gère l'orchestration entre les services et les composants
+ */
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [
-    AddTodoComponent, 
-    TodoListComponent, 
-    RouterOutlet, 
-    RouterLink, 
-    RouterLinkActive
-  ],
+  imports: [CommonModule, RouterOutlet, AddTodoComponent, TodoListComponent, WeeklyBilanComponent],
   templateUrl: './app.html',
-  styleUrl: './app.css'
+  styleUrl: './app.css',
 })
 export class App {
-  private platformId = inject(PLATFORM_ID);
-  private router = inject(Router); // Injection du router pour détecter la page active
+  private readonly router = inject(Router);
+  private readonly taskService = inject(TaskService);
+  private readonly visionService = inject(VisionService);
 
-  visionLT = signal('');
-  visionCT = signal('');
-  tasks = signal<{id: number, text: string, done: boolean, focus: number}[]>([]);
-  isBilanVisible = signal(false);
+  public readonly isBilanMode = signal(false);
 
-  constructor() {
-    if (isPlatformBrowser(this.platformId)) {
-      this.visionLT.set(localStorage.getItem('visionLT') || '');
-      this.visionCT.set(localStorage.getItem('visionCT') || '');
-      const savedTasks = localStorage.getItem('tasks');
-      if (savedTasks) this.tasks.set(JSON.parse(savedTasks));
-    }
+  // Signals provenant des services
+  public readonly tasks = this.taskService.tasks;
+  public readonly visionLT = this.visionService.visionLT;
+  public readonly visionCT = this.visionService.visionCT;
+  public readonly totalFocus = this.taskService.totalFocus;
+  public readonly completedTasks = this.taskService.completedTasks;
+  public readonly performanceEmoji = this.taskService.performanceEmoji;
 
-    effect(() => {
-      if (isPlatformBrowser(this.platformId)) {
-        localStorage.setItem('visionLT', this.visionLT());
-        localStorage.setItem('visionCT', this.visionCT());
-        localStorage.setItem('tasks', JSON.stringify(this.tasks()));
-      }
-    });
-  }
+  // Computed properties
+  public readonly visionsRemplies = computed(() => this.visionService.areBothVisionsFilled());
 
-  // --- LOGIQUE DE NAVIGATION ---
-  // Cette fonction permet d'afficher ton contenu actuel SEULEMENT sur l'accueil
-  isMainPage() {
+  public readonly isBilanVisible = computed(() => this.tasks().length === 0);
+
+  public readonly tasksDone = this.completedTasks;
+
+
+  /**
+   * Vérifie si nous sommes sur la page principale
+   */
+  public isMainPage(): boolean {
     return this.router.url === '/';
   }
 
-  visionsRemplies = computed(() => 
-    this.visionLT().trim().length >= 5 && this.visionCT().trim().length >= 5
-  );
-
-  totalFocus = computed(() => this.tasks().reduce((acc, t) => acc + (t.focus || 0), 0));
-  tasksDone = computed(() => this.tasks().filter(t => t.done).length);
-
-  performanceEmoji = computed(() => {
-    if (this.tasks().length === 0) return '🎯';
-    const ratio = (this.tasksDone() / this.tasks().length);
-    if (ratio >= 0.8) return '🔥';
-    if (ratio >= 0.5) return '⚡';
-    return '🌱';
-  });
-
-  getCongratulationMessage() {
-    const ratio = this.tasks().length > 0 ? (this.tasksDone() / this.tasks().length) : 0;
-    if (ratio >= 0.8) return "Ta vision se rapproche à grands pas ! 🚀";
-    if (ratio >= 0.5) return "Une journée de plus vers ton succès. ✨";
-    return "Chaque petit pas compte. On continue ! 🌱";
+  /**
+   * Reprend l'édition (quitte le mode bilan)
+   */
+  public reprendreEdition(): void {
+    this.isBilanMode.set(false);
   }
 
-  addNewTask(data: { text: string, focus: number }) {
-    this.tasks.update(t => [...t, { id: Date.now(), text: data.text, done: false, focus: data.focus }]);
+  /**
+   * Récupère un message de félicitations basé sur la progression
+   */
+  public getCongratulationMessage(): string {
+    const stats = this.taskService.getStatistics();
+    const ratio = stats.completionRate;
+
+    if (ratio >= 0.8) {
+      return 'Ta vision se rapproche à grands pas ! 🚀';
+    }
+    if (ratio >= 0.5) {
+      return 'Une journée de plus vers ton succès. ✨';
+    }
+    return 'Chaque petit pas compte. On continue ! 🌱';
   }
 
-  toggleTask(id: number) {
-    this.tasks.update(t => t.map(task => task.id === id ? { ...task, done: !task.done } : task));
+  /**
+   * Ajoute une nouvelle tâche
+   */
+  public addNewTask(data: { text: string; focus: number }): void {
+    this.taskService.addTask(data);
   }
 
-  deleteTask(id: number) {
-    this.tasks.update(t => t.filter(task => task.id !== id));
+  /**
+   * Bascule l'état d'une tâche
+   */
+  public toggleTask(id: number): void {
+    this.taskService.toggleTask(id);
   }
 
-  cloturerJournee() { this.isBilanVisible.set(true); }
-  reprendreEdition() { this.isBilanVisible.set(false); }
-  preparerDemain() { this.tasks.set([]); this.isBilanVisible.set(false); }
+  /**
+   * Supprime une tâche
+   */
+  public deleteTask(id: number): void {
+    this.taskService.deleteTask(id);
+  }
+
+  /**
+   * Met à jour la vision long terme
+   */
+  public updateVisionLT(vision: string): void {
+    this.visionService.setVisionLT(vision);
+  }
+
+  /**
+   * Met à jour la vision court terme
+   */
+  public updateVisionCT(vision: string): void {
+    this.visionService.setVisionCT(vision);
+  }
+
+  /**
+   * Prépare pour le jour suivant (réinitialise les tâches)
+   */
+  public preparerDemain(): void {
+    this.taskService.clearAllTasks();
+  }
+
+  /**
+   * Clôture la journée en préparant pour le jour suivant
+   */
+  public cloturerJournee(): void {
+    this.isBilanMode.set(true);
+    this.preparerDemain();
+  }
 }

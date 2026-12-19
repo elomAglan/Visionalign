@@ -6,11 +6,11 @@ import { TodoItemComponent } from '../todo-item/todo-item';
   standalone: true,
   imports: [TodoItemComponent],
   templateUrl: './todo-list.html',
-  styleUrl: './todo-list.css'
+  styleUrl: './todo-list.css',
 })
 export class TodoListComponent {
   // Typage précis pour bénéficier de l'auto-complétion
-  items = input.required<{id: number, text: string, done: boolean, focus: number}[]>();
+  items = input.required<{ id: number; text: string; done: boolean; focus: number }[]>();
 
   // On relaie l'ID (number) au parent (AppComponent)
   toggleTodo = output<number>();
