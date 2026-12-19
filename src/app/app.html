@@ -57,7 +57,7 @@
             </button>
           </div>
 
-          <app-add-todo (add)="addNewTask($event)"></app-add-todo>
+          <app-add-todo [totalFocus]="totalFocus()" (add)="addNewTask($event)"></app-add-todo>
           <div class="mt-6 md:mt-10">
             <app-todo-list [items]="tasks()" (toggleTodo)="toggleTask($event)" (removeTodo)="deleteTask($event)"></app-todo-list>
           </div>
