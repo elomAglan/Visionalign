@@ -1,5 +1,6 @@
 module.exports = {
   root: true,
+  ignorePatterns: ['vitest.config.ts', 'dist', 'node_modules'],
   env: {
     browser: true,
     node: true,
@@ -45,3 +46,4 @@ module.exports = {
     },
   ],
 };
+
