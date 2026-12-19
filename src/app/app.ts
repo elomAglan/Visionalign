@@ -35,10 +35,9 @@ export class App {
   // Computed properties
   public readonly visionsRemplies = computed(() => this.visionService.areBothVisionsFilled());
 
-  public readonly isBilanVisible = computed(() => this.tasks().length === 0);
+  public readonly isBilanVisible = computed(() => this.isBilanMode());
 
   public readonly tasksDone = this.completedTasks;
-
 
   /**
    * Vérifie si nous sommes sur la page principale
@@ -113,10 +112,9 @@ export class App {
   }
 
   /**
-   * Clôture la journée en préparant pour le jour suivant
+   * Clôture la journée en affichant le bilan
    */
   public cloturerJournee(): void {
     this.isBilanMode.set(true);
-    this.preparerDemain();
   }
 }
